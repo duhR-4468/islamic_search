@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="th" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>คลังความรู้อิสลาม — ค้นหาข้อมูลศาสนา</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600&family=Noto+Naskh+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green-deep: #1a4731;
+    --green-mid:  #2d6a4f;
+    --green-soft: #52b788;
+    --gold:       #c9a84c;
+    --gold-light: #f0d080;
+    --cream:      #faf7f0;
+    --ink:        #1c1c1c;
+    --ink-soft:   #4a4a4a;
+    --border:     #ddd5c0;
+    --card-bg:    #ffffff;
+    --shadow:     0 2px 16px rgba(26,71,49,.10);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Sarabun', sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  /* ── Header ── */
+  header {
+    background: linear-gradient(160deg, var(--green-deep) 0%, var(--green-mid) 100%);
+    padding: 36px 24px 48px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '☽';
+    position: absolute;
+    top: -10px; right: 20px;
+    font-size: 120px;
+    color: rgba(255,255,255,.05);
+    line-height: 1;
+    pointer-events: none;
+  }
+  header h1 {
+    font-size: 2rem;
+    font-weight: 600;
+    color: #fff;
+    letter-spacing: .5px;
+    margin-bottom: 6px;
+  }
+  header .arabic-title {
+    font-family: 'Noto Naskh Arabic', serif;
+    font-size: 1.6rem;
+    color: var(--gold-light);
+    display: block;
+    margin-bottom: 10px;
+    direction: rtl;
+  }
+  header p {
+    color: rgba(255,255,255,.72);
+    font-size: .95rem;
+    font-weight: 300;
+  }
+
+  /* ── Search bar ── */
+  .search-wrapper {
+    max-width: 680px;
+    margin: -28px auto 0;
+    padding: 0 20px;
+    position: relative;
+    z-index: 10;
+  }
+  .search-box {
+    display: flex;
+    background: #fff;
+    border: 2px solid var(--border);
+    border-radius: 50px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    transition: border-color .2s;
+  }
+  .search-box:focus-within {
+    border-color: var(--green-soft);
+  }
+  .search-box input {
+    flex: 1;
+    padding: 14px 22px;
+    font-size: 1rem;
+    font-family: 'Sarabun', sans-serif;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--ink);
+  }
+  .search-box button {
+    padding: 0 24px;
+    background: var(--green-mid);
+    color: #fff;
+    border: none;
+    cursor: pointer;
+    font-size: 1.1rem;
+    transition: background .2s;
+  }
+  .search-box button:hover { background: var(--green-deep); }
+  #result-count {
+    text-align: center;
+    margin-top: 10px;
+    font-size: .85rem;
+    color: var(--ink-soft);
+    min-height: 20px;
+  }
+
+  /* ── Category pills ── */
+  .categories {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    padding: 28px 20px 0;
+    max-width: 760px;
+    margin: 0 auto;
+  }
+  .pill {
+    padding: 7px 18px;
+    border-radius: 50px;
+    border: 1.5px solid var(--border);
+    background: #fff;
+    font-family: 'Sarabun', sans-serif;
+    font-size: .88rem;
+    cursor: pointer;
+    transition: all .18s;
+    color: var(--ink-soft);
+  }
+  .pill:hover  { border-color: var(--green-soft); color: var(--green-deep); }
+  .pill.active { background: var(--green-mid); border-color: var(--green-mid); color: #fff; font-weight: 500; }
+
+  /* ── Cards grid ── */
+  .grid {
+    max-width: 900px;
+    margin: 24px auto 60px;
+    padding: 0 20px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 18px;
+  }
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 20px;
+    cursor: pointer;
+    transition: transform .18s, box-shadow .18s;
+    position: relative;
+  }
+  .card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 28px rgba(26,71,49,.13);
+  }
+  .card .cat-tag {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 50px;
+    font-size: .75rem;
+    font-weight: 500;
+    margin-bottom: 10px;
+  }
+  .card .question {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--green-deep);
+    line-height: 1.5;
+    margin-bottom: 10px;
+  }
+  .card .answer-preview {
+    font-size: .9rem;
+    color: var(--ink-soft);
+    line-height: 1.6;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .card .read-more {
+    margin-top: 12px;
+    font-size: .82rem;
+    color: var(--green-soft);
+    font-weight: 500;
+  }
+
+  /* ── Category colors ── */
+  .tag-ฮาลาล   { background: #e8f5e9; color: #2e7d32; }
+  .tag-นมาซ    { background: #e3f2fd; color: #1565c0; }
+  .tag-ซากาต   { background: #fff8e1; color: #f57f17; }
+  .tag-ดุอา    { background: #f3e5f5; color: #6a1b9a; }
+  .tag-อื่นๆ   { background: #fce4ec; color: #880e4f; }
+
+  /* ── Modal ── */
+  .modal-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,.45);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: #fff;
+    border-radius: 18px;
+    max-width: 580px;
+    width: 100%;
+    max-height: 80vh;
+    overflow-y: auto;
+    padding: 32px 28px;
+    position: relative;
+    box-shadow: 0 20px 60px rgba(0,0,0,.2);
+  }
+  .modal .close {
+    position: absolute;
+    top: 16px; right: 18px;
+    background: none; border: none;
+    font-size: 1.4rem; cursor: pointer;
+    color: var(--ink-soft);
+  }
+  .modal .m-cat { margin-bottom: 12px; }
+  .modal .m-question {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--green-deep);
+    margin-bottom: 16px;
+    line-height: 1.5;
+  }
+  .modal .divider {
+    height: 2px;
+    background: linear-gradient(to right, var(--gold), transparent);
+    margin-bottom: 18px;
+    border-radius: 2px;
+  }
+  .modal .m-answer {
+    font-size: .97rem;
+    line-height: 1.9;
+    color: var(--ink);
+    white-space: pre-wrap;
+  }
+
+  /* ── Empty state ── */
+  .empty {
+    grid-column: 1/-1;
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--ink-soft);
+  }
+  .empty .icon { font-size: 3rem; margin-bottom: 12px; }
+  .empty p { font-size: 1rem; }
+
+  /* ── Gold accent line under header ── */
+  .gold-line {
+    height: 3px;
+    background: linear-gradient(to right, transparent, var(--gold), transparent);
+  }
+
+  @media (max-width: 480px) {
+    header h1 { font-size: 1.5rem; }
+    .grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <span class="arabic-title">مكتبة المعرفة الإسلامية</span>
+  <h1>คลังความรู้อิสลาม</h1>
+  <p>ค้นหาคำตอบเกี่ยวกับฮาลาล • นมาซ • ซากาต • ดุอา และอื่นๆ</p>
+</header>
+<div class="gold-line"></div>
+
+<div class="search-wrapper">
+  <div class="search-box">
+    <input type="text" id="searchInput" placeholder="พิมพ์คำถามที่ต้องการค้นหา..." autocomplete="off">
+    <button onclick="doSearch()">🔍</button>
+  </div>
+  <div id="result-count"></div>
+</div>
+
+<div class="categories">
+  <button class="pill active" onclick="filterCat('ทั้งหมด', this)">ทั้งหมด</button>
+  <button class="pill" onclick="filterCat('ฮาลาล', this)">🍖 ฮาลาล</button>
+  <button class="pill" onclick="filterCat('นมาซ', this)">🕌 นมาซ</button>
+  <button class="pill" onclick="filterCat('ซากาต', this)">💛 ซากาต</button>
+  <button class="pill" onclick="filterCat('ดุอา', this)">🤲 ดุอา</button>
+  <button class="pill" onclick="filterCat('อื่นๆ', this)">📖 อื่นๆ</button>
+</div>
+
+<div class="grid" id="cardGrid"></div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal" id="modalBox">
+    <button class="close" onclick="closeModal()">✕</button>
+    <div class="m-cat" id="mCat"></div>
+    <div class="m-question" id="mQuestion"></div>
+    <div class="divider"></div>
+    <div class="m-answer" id="mAnswer"></div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════
+//  ข้อมูลตัวอย่าง — แทนที่ด้วยข้อมูลจาก Excel
+//  โครงสร้าง: { q: "คำถาม", a: "คำตอบ", cat: "หมวดหมู่" }
+// ══════════════════════════════════════════════
+const DATA = [
+  { q: "อาหารที่ไม่มีเครื่องหมายฮาลาลสามารถทานได้ไหม?", a: "อาหารที่ไม่มีเครื่องหมายฮาลาลต้องพิจารณาส่วนผสมและกระบวนการผลิตก่อน หากมีความสงสัยว่าอาจมีส่วนประกอบที่ฮารอม เช่น เนื้อสุกร หรือแอลกอฮอล์ ให้หลีกเลี่ยงตามหลักการอิสลาม \"เมื่อสงสัยให้ละทิ้ง\"", cat: "ฮาลาล" },
+  { q: "อาหารทะเลทุกชนิดฮาลาลหรือไม่?", a: "อาหารทะเลส่วนใหญ่ฮาลาล แต่มีทัศนะต่างกันในหมู่นักวิชาการ ทัศนะของอิมามชาฟิอีย์ถือว่าสัตว์ทะเลทุกชนิดฮาลาล ขณะที่อิมามฮานาฟีย์ถือว่าฮาลาลเฉพาะปลาที่มีเกล็ดเท่านั้น", cat: "ฮาลาล" },
+  { q: "เจลาตินที่ไม่ทราบแหล่งที่มาฮาลาลไหม?", a: "เจลาตินที่ไม่ทราบแหล่งที่มาถือว่าฮารอม เพราะส่วนใหญ่ผลิตจากสุกร ต้องมีใบรับรองฮาลาลที่ชัดเจนจึงจะบริโภคได้", cat: "ฮาลาล" },
+  { q: "วิธีนมาซที่ถูกต้องมีกี่ขั้นตอน?", a: "การนมาซมีขั้นตอนหลักดังนี้\n1. ตั้งเนียต (เจตนา)\n2. ตักบีรอตุลอิฮ์รอม — กล่าว \"อัลลอฮุอักบัร\"\n3. กิรออะฮ์ — อ่านฟาติฮะฮ์และซูเราะฮ์\n4. รุกูอ์ — โก้งหลัง\n5. อิอ์ติดาล — ยืนตัวตรง\n6. สุยูด — กราบ 2 ครั้ง\n7. ตะชะฮ์ฮุด\n8. สลาม", cat: "นมาซ" },
+  { q: "นมาซกอฎอ (นมาซที่ค้างชำระ) ต้องทำอย่างไร?", a: "นมาซกอฎอคือนมาซที่ผ่านเวลาไปแล้วโดยไม่ได้ทำ ต้องนำกลับมาทำชดเชย (กอฎอ) ให้ครบถ้วนโดยเร็ว ไม่มีกำหนดเวลาสิ้นสุด และตั้งเนียตว่า \"นมาซกอฎอ\"", cat: "นมาซ" },
+  { q: "นมาซญะมาอะฮ์มีอานิสงส์มากกว่านมาซคนเดียวแค่ไหน?", a: "ท่านนบีมูฮัมหมัด ﷺ กล่าวว่า นมาซญะมาอะฮ์มีอานิสงส์มากกว่านมาซคนเดียวถึง 27 เท่า จึงเป็นสุนนะฮ์ที่เน้นย้ำให้ปฏิบัติสำหรับผู้ชาย", cat: "นมาซ" },
+  { q: "ซากาตฟิฏเราะฮ์ต้องจ่ายเท่าไหร่และเมื่อไหร่?", a: "ซากาตฟิฏเราะฮ์จ่ายหัวละ 1 ศออ์ (ประมาณ 2.5–3 กิโลกรัม) ของอาหารหลักในพื้นที่นั้น เช่น ข้าวสาร ต้องจ่ายก่อนนมาซอีดิลฟิฏเราะฮ์ในวันที่ 1 เดือนเชาวาล", cat: "ซากาต" },
+  { q: "นิสอบซากาตทองคำคิดอย่างไร?", a: "นิสอบของทองคำคือ 20 มิษกาล หรือประมาณ 85 กรัม หากครอบครองทองคำถึงหรือมากกว่านี้ครบ 1 ปีฮิจเราะฮ์ ต้องจ่ายซากาต 2.5% ของมูลค่าทั้งหมด", cat: "ซากาต" },
+  { q: "ดุอาหลังนมาซที่ควรอ่านมีอะไรบ้าง?", a: "ดุอาหลังนมาซที่ท่านนบี ﷺ ปฏิบัติเป็นประจำ ได้แก่\n• อะสตัฆฟิรุลลอฮ์ (3 ครั้ง)\n• อัลลอฮุมมะ อันตัสสลาม...\n• อ่านอายะตุลกุรซีย์\n• ตัสบีห์ 33 ครั้ง ตะฮ์มีด 33 ครั้ง ตักบีร 33 ครั้ง", cat: "ดุอา" },
+  { q: "ดุอาขอความคุ้มครองก่อนนอน", a: "بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا\n\nบิซมิกัลลอฮุมมะ อะมูตุ วะอะฮ์ยา\n\n\"ด้วยพระนามของพระองค์ โอ้อัลลอฮ์ ข้าพระองค์ตายและมีชีวิตอยู่\"", cat: "ดุอา" },
+  { q: "ดุอาก่อนรับประทานอาหาร", a: "بِسْمِ اللَّهِ\n\nบิสมิลลาฮ์\n\nหากลืมกล่าวตอนต้น ให้กล่าวเมื่อนึกขึ้นได้ว่า:\nبِسْمِ اللَّهِ أَوَّلَهُ وَآخِرَهُ\nบิสมิลลาฮิ อัววาลาฮู วะอาคิรอฮ์", cat: "ดุอา" },
+  { q: "ตะฮาเราะฮ์คืออะไร?", a: "ตะฮาเราะฮ์ หมายถึง ความสะอาด ทั้งทางกาย เครื่องนุ่งห่ม และสถานที่ ซึ่งเป็นเงื่อนไขสำคัญก่อนการนมาซ ครอบคลุมการวุฎูอ์ (อาบน้ำละหมาด) และการอาบน้ำยกฮะดัษ", cat: "อื่นๆ" },
+];
+
+let currentCat = 'ทั้งหมด';
+let searchTerm = '';
+
+function renderCards(items) {
+  const grid = document.getElementById('cardGrid');
+  const count = document.getElementById('result-count');
+  grid.innerHTML = '';
+  if (items.length === 0) {
+    grid.innerHTML = '<div class="empty"><div class="icon">🔍</div><p>ไม่พบข้อมูลที่ตรงกับการค้นหา<br>ลองใช้คำค้นหาอื่น</p></div>';
+    count.textContent = '';
+    return;
+  }
+  count.textContent = `พบ ${items.length} รายการ`;
+  items.forEach((item, i) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <span class="cat-tag tag-${item.cat}">${item.cat}</span>
+      <div class="question">${item.q}</div>
+      <div class="answer-preview">${item.a}</div>
+      <div class="read-more">อ่านเพิ่มเติม →</div>`;
+    card.onclick = () => openModal(item);
+    grid.appendChild(card);
+  });
+}
+
+function getFiltered() {
+  return DATA.filter(d => {
+    const catOk = currentCat === 'ทั้งหมด' || d.cat === currentCat;
+    const termOk = !searchTerm || d.q.includes(searchTerm) || d.a.includes(searchTerm) || d.cat.includes(searchTerm);
+    return catOk && termOk;
+  });
+}
+
+function doSearch() {
+  searchTerm = document.getElementById('searchInput').value.trim();
+  renderCards(getFiltered());
+}
+
+function filterCat(cat, el) {
+  currentCat = cat;
+  document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  renderCards(getFiltered());
+}
+
+function openModal(item) {
+  document.getElementById('mCat').innerHTML = `<span class="cat-tag tag-${item.cat}">${item.cat}</span>`;
+  document.getElementById('mQuestion').textContent = item.q;
+  document.getElementById('mAnswer').textContent = item.a;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function closeModal(e) {
+  if (!e || e.target === document.getElementById('modalOverlay')) {
+    document.getElementById('modalOverlay').classList.remove('open');
+  }
+}
+
+document.getElementById('searchInput').addEventListener('keyup', e => {
+  if (e.key === 'Enter') doSearch();
+  if (e.target.value === '') { searchTerm = ''; renderCards(getFiltered()); }
+});
+
+// init
+renderCards(DATA);
+</script>
+</body>
+</html>
